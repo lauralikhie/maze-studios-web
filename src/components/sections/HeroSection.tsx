@@ -298,6 +298,7 @@ export function HeroSection() {
                             alt="Modern minimalist dental clinic interior preview"
                             className="h-full w-full object-cover"
                             loading="eager"
+                            decoding="async"
                           />
                           <div className="absolute inset-0 bg-gradient-to-t from-ink/30 via-transparent to-transparent" />
                         </div>
@@ -340,6 +341,7 @@ export function HeroSection() {
                         alt="Warm modern restaurant dining room mobile preview"
                         className="h-full w-full object-cover"
                         loading="eager"
+                            decoding="async"
                       />
                     </div>
                     <div className="mt-3 flex items-center justify-between rounded-lg bg-accent px-2.5 py-1.5 text-[10px] font-semibold text-white">

@@ -69,7 +69,7 @@ export function PortfolioSection() {
           role="tablist"
           aria-label="Concept website demonstrations"
         >
-          {demoShowcaseData.map((demo, index) => {
+          {demoShowcaseData.map((demo) => {
             const isSelected = demo.id === activeId;
             return (
               <button
@@ -79,15 +79,12 @@ export function PortfolioSection() {
                 aria-selected={isSelected}
                 onClick={() => setActiveId(demo.id)}
                 className={cn(
-                  'inline-flex items-center gap-2.5 rounded-full border px-5 py-2.5 text-sm font-medium transition-all duration-200',
+                  'inline-flex items-center rounded-full border px-5 py-2.5 text-sm font-medium transition-all duration-200',
                   isSelected
                     ? 'border-accent bg-accent text-white'
                     : 'border-border-dark bg-white/[0.03] text-white/75 hover:border-white/30 hover:text-white'
                 )}
               >
-                <span className="font-mono text-[11px] opacity-75">
-                  0{index + 1}
-                </span>
                 <span>{demo.label}</span>
               </button>
             );
@@ -205,6 +202,7 @@ export function PortfolioSection() {
                               src={activeDemo.desktopImage}
                               alt={activeDemo.desktopAlt}
                               loading="lazy"
+                              decoding="async"
                               className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover/stage:scale-[1.03]"
                             />
                           </div>
@@ -233,6 +231,7 @@ export function PortfolioSection() {
                             src={activeDemo.mobileImage}
                             alt={activeDemo.mobileAlt}
                             loading="lazy"
+                              decoding="async"
                             className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover/stage:scale-[1.04]"
                           />
                         </div>

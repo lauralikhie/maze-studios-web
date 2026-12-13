@@ -29,7 +29,7 @@ export function WordReveal({
       {words.map((word, index) => (
         <span
           key={`${word}-${index}`}
-          className="inline-block overflow-hidden mr-[0.26em] pb-[0.06em]"
+          className="inline-block overflow-hidden px-[0.06em] -mx-[0.06em] pb-[0.08em] mr-[0.26em]"
           aria-hidden="true"
         >
           <motion.span

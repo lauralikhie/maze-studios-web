@@ -12,6 +12,9 @@ export interface ServicePackage {
   audience: string;
   description: string;
   pricePlaceholder: string;
+  regularPrice?: string;
+  timeline: string;
+  scopeSummary: string;
   featured?: boolean;
   features: string[];
   ctaLabel: string;

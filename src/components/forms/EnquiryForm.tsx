@@ -4,6 +4,11 @@ import { Button } from '@/components/common/Button';
 import { submitLeadEnquiry } from '@/services/leadService';
 import { getWhatsAppUrl } from '@/config/siteConfig';
 import { cn } from '@/utils/cn';
+import {
+  FIELD_LIMITS,
+  sanitizeTextInput,
+  validateIndianPhoneOrInternational,
+} from '@/utils/validation';
 
 interface EnquiryFormProps {
   selectedPackage: string;
@@ -48,15 +53,11 @@ const BUDGET_RANGES = [
   'Prefer to discuss',
 ];
 
-function validateIndianPhoneOrInternational(raw: string): boolean {
-  const cleaned = raw.replace(/[\s\-()]/g, '');
-  const indianMobile = /^(?:\+?91|0)?[6-9]\d{9}$/;
-  const generalIntl = /^\+?[1-9]\d{7,14}$/;
-  return indianMobile.test(cleaned) || generalIntl.test(cleaned);
-}
+const SUBMIT_COOLDOWN_MS = 5000;
 
 export function EnquiryForm({ selectedPackage }: EnquiryFormProps) {
   const formLoadedAtRef = useRef<number>(Date.now());
+  const lastSubmitAtRef = useRef<number>(0);
 
   const [values, setValues] = useState<FormValues>({
     fullName: '',
@@ -125,18 +126,31 @@ export function EnquiryForm({ selectedPackage }: EnquiryFormProps) {
     if (!values.businessName.trim()) {
       return getWhatsAppUrl();
     }
-    const summary = `Hi Maze Studio, I'm ${values.fullName || 'a business owner'} from ${values.businessName}. I'm interested in a ${values.websiteType}. ${values.requirements ? `Details: ${values.requirements}` : ''}`;
-    return getWhatsAppUrl(summary.trim());
+    const cleanName = sanitizeTextInput(values.fullName || 'a business owner', 60);
+    const cleanBiz = sanitizeTextInput(values.businessName, 80);
+    const cleanReq = sanitizeTextInput(values.requirements, 180);
+    const summary = `Hi Maze Studio, I'm ${cleanName} from ${cleanBiz}. I'm interested in a ${values.websiteType}.${cleanReq ? ` Details: ${cleanReq}` : ''}`;
+    return getWhatsAppUrl(summary.slice(0, FIELD_LIMITS.whatsappSummary));
   };
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (status === 'submitting') return;
+
+    const now = Date.now();
+    if (now - lastSubmitAtRef.current < SUBMIT_COOLDOWN_MS) {
+      setStatus('error');
+      setFeedbackMessage('Please wait a few seconds before submitting again.');
+      return;
+    }
+
     const validationErrors = validate();
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
       return;
     }
 
+    lastSubmitAtRef.current = now;
     setStatus('submitting');
     setFeedbackMessage('');
 
@@ -209,6 +223,7 @@ export function EnquiryForm({ selectedPackage }: EnquiryFormProps) {
             type="text"
             required
             aria-required="true"
+            maxLength={FIELD_LIMITS.fullName}
             placeholder="e.g. Karthik Sundaram"
             value={values.fullName}
             onChange={(e) => handleChange('fullName', e.target.value)}
@@ -239,6 +254,7 @@ export function EnquiryForm({ selectedPackage }: EnquiryFormProps) {
             type="text"
             required
             aria-required="true"
+            maxLength={FIELD_LIMITS.businessName}
             placeholder="e.g. Verve Dental Care"
             value={values.businessName}
             onChange={(e) => handleChange('businessName', e.target.value)}
@@ -305,6 +321,7 @@ export function EnquiryForm({ selectedPackage }: EnquiryFormProps) {
             type="tel"
             required
             aria-required="true"
+            maxLength={FIELD_LIMITS.phone}
             placeholder="+91 98765 43210"
             value={values.phone}
             onChange={(e) => handleChange('phone', e.target.value)}
@@ -335,6 +352,7 @@ export function EnquiryForm({ selectedPackage }: EnquiryFormProps) {
             type="email"
             required
             aria-required="true"
+            maxLength={FIELD_LIMITS.email}
             placeholder="you@yourbusiness.com"
             value={values.email}
             onChange={(e) => handleChange('email', e.target.value)}
@@ -427,6 +445,7 @@ export function EnquiryForm({ selectedPackage }: EnquiryFormProps) {
             rows={4}
             required
             aria-required="true"
+            maxLength={FIELD_LIMITS.requirements}
             placeholder="Tell us about your business, pages or features you need, and whether you already have a domain or existing website..."
             value={values.requirements}
             onChange={(e) => handleChange('requirements', e.target.value)}

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { MainLayout } from '@/layouts/MainLayout';
 import { HeroSection } from '@/components/sections/HeroSection';
+import { CinematicShowcaseSection } from '@/components/sections/CinematicShowcaseSection';
 import { ValuePropositionSection } from '@/components/sections/ValuePropositionSection';
 import { ServicesSection } from '@/components/sections/ServicesSection';
 import { PortfolioSection } from '@/components/portfolio/PortfolioSection';
@@ -24,6 +25,7 @@ export function Home() {
   return (
     <MainLayout>
       <HeroSection />
+      <CinematicShowcaseSection />
       <ValuePropositionSection />
       <ServicesSection onSelectPackage={setSelectedPackage} />
       <PortfolioSection />

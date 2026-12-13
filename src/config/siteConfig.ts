@@ -14,12 +14,12 @@ export const siteConfig: SiteConfig = {
     isPlaceholderBranding: false,
   },
   contact: {
-    email: 'hello@youragency-placeholder.com',
-    phone: '+91 [PHONE_NUMBER]',
-    whatsappNumber: '910000000000', // Replace with actual WhatsApp number (country code + digits)
+    email: 'studios.mazikeen@gmail.com',
+    phone: '+91 9092879257',
+    whatsappNumber: '919092879257',
     whatsappDefaultMessage:
       "Hi, I'm interested in getting a website developed for my business. Could you share more details?",
-    location: 'India',
+    location: 'Chennai, India',
   },
   socials: {
     instagram: 'https://instagram.com/youragency-placeholder',
@@ -34,12 +34,12 @@ export const siteConfig: SiteConfig = {
   },
   pricing: {
     currencySymbol: '₹',
-    starterPlaceholder: '₹[PRICE]',
-    businessPlaceholder: '₹[PRICE]',
-    ecommercePlaceholder: '₹[PRICE]',
+    starterPlaceholder: '₹14,999',
+    businessPlaceholder: '₹34,999',
+    ecommercePlaceholder: '₹69,999',
   },
   api: {
-    leadFormEndpoint: '', // Configure Web3Forms / Formspree endpoint in Phase 5
+    leadFormEndpoint: '', // Configure via .env.local (VITE_WEB3FORMS_ACCESS_KEY or VITE_LEAD_FORM_ENDPOINT)
     futureBackendBaseUrl: '', // Reserved for future Spring Boot API integration
   },
 };

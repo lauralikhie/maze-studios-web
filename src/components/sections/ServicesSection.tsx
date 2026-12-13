@@ -27,13 +27,17 @@ export function ServicesSection({ onSelectPackage }: ServicesSectionProps) {
         <Reveal>
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <SectionHeader
-              eyebrow="SERVICES & PACKAGES"
+              eyebrow="SERVICES & SOLUTIONS"
               headline="Everything Your Business Needs to Grow Online."
-              description="Structured website packages built around your business stage—from a focused launch page to a full online storefront."
+              description="Structured website solutions tailored to your business stage—from a focused launch page to a full online storefront."
             />
-            <p className="max-w-xs text-sm text-ink-secondary">
-              Indicative pricing shown below. Final quotations are tailored to your exact scope and requirements.
-            </p>
+            <a
+              href="#pricing"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink underline decoration-border-strong underline-offset-4 transition-colors hover:text-accent"
+            >
+              <span>Compare packages &amp; pricing</span>
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </a>
           </div>
         </Reveal>
 
@@ -55,14 +59,14 @@ export function ServicesSection({ onSelectPackage }: ServicesSectionProps) {
                     <div className="flex items-center justify-between gap-2">
                       <span
                         className={cn(
-                          'font-mono text-[11px] font-medium uppercase tracking-[0.14em]',
+                          'text-[11px] font-semibold uppercase tracking-[0.12em]',
                           isFeatured ? 'text-accent' : 'text-ink-muted'
                         )}
                       >
                         {pkg.code}
                       </span>
                       {isFeatured && (
-                        <span className="rounded-full bg-accent/20 px-3 py-1 font-mono text-[10px] font-medium uppercase tracking-wider text-accent">
+                        <span className="rounded-full bg-accent/20 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-accent">
                           Most Popular
                         </span>
                       )}
@@ -80,29 +84,12 @@ export function ServicesSection({ onSelectPackage }: ServicesSectionProps) {
                       {pkg.audience}
                     </p>
 
-                    <div
-                      className={cn(
-                        'my-6 border-y py-5',
-                        isFeatured ? 'border-border-dark' : 'border-border-subtle'
-                      )}
-                    >
-                      <span
-                        className={cn(
-                          'block font-mono text-[10px] uppercase tracking-widest',
-                          isFeatured ? 'text-white/50' : 'text-ink-muted'
-                        )}
-                      >
-                        Starting From
-                      </span>
-                      <p className="mt-1 font-display text-3xl font-bold tracking-tight">
-                        {pkg.pricePlaceholder}
-                      </p>
-                    </div>
-
                     <p
                       className={cn(
-                        'text-sm leading-relaxed',
-                        isFeatured ? 'text-white/75' : 'text-ink-secondary'
+                        'mt-5 border-t pt-5 text-sm leading-relaxed',
+                        isFeatured
+                          ? 'border-border-dark text-white/75'
+                          : 'border-border-subtle text-ink-secondary'
                       )}
                     >
                       {pkg.description}

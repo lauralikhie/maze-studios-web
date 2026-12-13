@@ -150,6 +150,7 @@ export function RealEstateDemo() {
                       src={property.image}
                       alt={property.title}
                       loading="lazy"
+                              decoding="async"
                       className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
                     />
                     <span className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#111113]">

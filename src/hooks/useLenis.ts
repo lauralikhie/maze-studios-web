@@ -32,6 +32,7 @@ export function useLenis(enabled = true): void {
 
     return () => {
       gsap.ticker.remove(tick);
+      lenis.off('scroll', ScrollTrigger.update);
       lenis.destroy();
     };
   }, [enabled, prefersReducedMotion]);

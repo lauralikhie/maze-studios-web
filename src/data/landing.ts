@@ -43,19 +43,21 @@ export const servicePackagesData: ServicePackage[] = [
     id: 'starter',
     code: 'PACKAGE A',
     name: 'Starter Website',
-    audience: 'For small businesses and individuals',
+    audience: 'Best entry solution for small businesses & professionals',
     description:
-      'A focused, high-craft single-page presence designed to introduce your business clearly and convert visitors via WhatsApp or direct contact.',
+      'A focused, high-craft single-page presence designed to introduce your business clearly and convert visitors via WhatsApp or enquiry forms.',
     pricePlaceholder: siteConfig.pricing.starterPlaceholder,
+    regularPrice: '₹19,999',
+    timeline: '1–2 weeks',
+    scopeSummary: '1 responsive page, WhatsApp, form, Maps & basic SEO',
     features: [
-      'Single-page responsive website',
-      'Professional UI design',
-      'Business introduction',
-      'Services section',
-      'Contact information',
+      '1 professionally designed responsive page',
       'WhatsApp integration',
-      'Basic SEO',
-      'Mobile optimization',
+      'Contact / enquiry form',
+      'Basic on-page SEO',
+      'Google Maps integration',
+      'Mobile and desktop optimization',
+      '2 rounds of revisions',
     ],
     ctaLabel: 'Request Starter Quote',
   },
@@ -63,20 +65,23 @@ export const servicePackagesData: ServicePackage[] = [
     id: 'business',
     code: 'PACKAGE B',
     name: 'Business Website',
-    audience: 'For established businesses',
+    audience: 'For established businesses ready to stand out',
     description:
-      'A complete multi-page digital presence built to showcase your services, build local trust, and capture structured customer enquiries.',
+      'A complete 5–7 page custom digital presence built with smooth animations, local SEO foundations, and structured enquiry workflows.',
     pricePlaceholder: siteConfig.pricing.businessPlaceholder,
+    regularPrice: '₹49,999',
+    timeline: '2–4 weeks',
+    scopeSummary: '5–7 custom pages, animations, forms, Maps & social links',
     featured: true,
     features: [
-      'Multi-page website',
-      'Custom UI/UX design',
-      'Home, About, Services, and Contact pages',
-      'Enquiry forms',
+      'Up to 5–7 custom-designed pages',
+      'Custom UI/UX & smooth scroll animations',
+      'Contact forms & WhatsApp integration',
       'Google Maps integration',
-      'WhatsApp integration',
-      'SEO fundamentals',
-      'Performance optimization',
+      'Basic SEO optimization',
+      'Responsive across all devices',
+      'Social media integrations',
+      '3 rounds of revisions',
     ],
     ctaLabel: 'Request Business Quote',
   },
@@ -86,20 +91,31 @@ export const servicePackagesData: ServicePackage[] = [
     name: 'E-Commerce Website',
     audience: 'For businesses selling products online',
     description:
-      'A streamlined online storefront engineered for smooth product discovery, cart management, and secure payment checkout.',
+      'A custom online storefront engineered for smooth product discovery, cart & inventory management, and Razorpay/payment gateway checkout.',
     pricePlaceholder: siteConfig.pricing.ecommercePlaceholder,
+    regularPrice: '₹99,999',
+    timeline: '4–6 weeks',
+    scopeSummary: 'Custom storefront, up to 50 products, cart & Razorpay',
     features: [
-      'Product catalogue',
-      'Product detail pages',
-      'Shopping cart',
-      'Checkout',
-      'Payment gateway integration',
-      'Order management',
-      'Responsive design',
-      'SEO fundamentals',
+      'Custom-designed online storefront',
+      'Product catalogue (up to 50 products)',
+      'Shopping cart & checkout',
+      'Razorpay / payment gateway integration',
+      'Order & basic inventory management',
+      'Mobile-responsive design & basic SEO',
+      '3 rounds of revisions',
     ],
     ctaLabel: 'Request E-Commerce Quote',
   },
+];
+
+export const additionalChargesData = [
+  { service: 'Domain registration', charge: '₹800–₹1,500 / year' },
+  { service: 'Hosting', charge: '₹2,500–₹6,000 / year' },
+  { service: 'Website maintenance', charge: '₹1,500–₹3,000 / month' },
+  { service: 'Additional page', charge: '₹2,000–₹4,000' },
+  { service: 'Content writing', charge: '₹500–₹1,000 / page' },
+  { service: 'Custom features & 50+ products', charge: 'Quoted separately' },
 ];
 
 export const demoShowcaseData: DemoShowcaseItem[] = [
@@ -226,7 +242,7 @@ export const processStepsData: ProcessStep[] = [
     deliverables: [
       'Revisions & cross-device QA checks',
       'Production launch & SEO foundation setup',
-      'Handover & agreed post-launch support',
+      'Full domain/code ownership & 30-day bug-fix warranty',
     ],
   },
 ];
@@ -283,9 +299,9 @@ export const whyChooseUsData: WhyChooseUsItem[] = [
   },
   {
     id: 'post-launch',
-    title: 'Post-Launch Support',
+    title: 'Full Ownership & 30-Day Warranty',
     description:
-      'Structured handover and agreed post-launch assistance to keep your site running smoothly.',
+      'You own your domain, website, and credentials—backed by a 30-day post-launch bug-fix warranty.',
     tag: 'Support',
   },
 ];
@@ -301,7 +317,7 @@ export const faqItemsData: FaqItem[] = [
     id: 'cost',
     question: 'How much does a website cost?',
     answer:
-      'Pricing depends on the number of pages, design complexity, custom features, and integrations you need. After a brief discovery discussion, we provide a clear, itemized quotation with no hidden costs.',
+      'Our introductory one-time development packages start at ₹14,999 for a Starter Website, ₹34,999 for a Business Website (5–7 pages), and ₹69,999 for an E-Commerce Website (up to 50 products). Domain, hosting, and optional add-ons are itemized separately with zero hidden fees.',
   },
   {
     id: 'mobile',
@@ -313,25 +329,25 @@ export const faqItemsData: FaqItem[] = [
     id: 'domain',
     question: 'Do I need to purchase a domain?',
     answer:
-      'Yes, your domain name (such as yourbusiness.com or yourbusiness.in) should be registered under your own ownership. If you do not have one yet, we can guide you step-by-step on purchasing and connecting it.',
+      'Yes, your domain name (such as yourbusiness.com or yourbusiness.in) should be registered under your own ownership (typically ₹800–₹1,500/year). If you do not have one yet, we guide you step-by-step on purchasing and connecting it.',
   },
   {
     id: 'hosting',
     question: 'Who handles hosting?',
     answer:
-      'We can deploy your website to reliable modern hosting platforms (such as Vercel or Netlify) under your account, or configure hosting according to your project requirements so you retain full ownership.',
+      'We can deploy your website to reliable modern hosting platforms (such as Vercel, Netlify, or standard cloud hosting at ₹2,500–₹6,000/year depending on traffic) under your own account so you retain full ownership and credentials.',
   },
   {
     id: 'changes-after-launch',
     question: 'Can I request changes after launch?',
     answer:
-      'Yes. Minor refinements agreed during launch are covered in the handover window, and any future feature additions or layout updates can be requested anytime as needed.',
+      'Yes. Every launch includes a 30-day bug-fix warranty, and any future feature additions, extra pages, or layout updates can be requested anytime as needed.',
   },
   {
     id: 'maintenance',
     question: 'Do you offer maintenance?',
     answer:
-      'Yes. We offer optional ongoing maintenance and support for content updates, performance checks, and technical upkeep based on an agreed scope.',
+      'Yes. We offer optional monthly website maintenance (₹1,500–₹3,000/month) covering content updates, performance checks, and technical upkeep.',
   },
   {
     id: 'self-update',

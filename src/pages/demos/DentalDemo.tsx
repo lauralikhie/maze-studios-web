@@ -218,6 +218,7 @@ export function DentalDemo() {
                   src={doc.image}
                   alt={doc.name}
                   loading="lazy"
+                              decoding="async"
                   className="aspect-[4/3] w-full object-cover object-top"
                 />
                 <div className="p-5">

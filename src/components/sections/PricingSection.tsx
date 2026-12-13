@@ -1,9 +1,9 @@
-import { ArrowUpRight, MessageCircle } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2, ShieldCheck } from 'lucide-react';
 import { Container } from '@/components/common/Container';
 import { SectionHeader } from '@/components/common/SectionHeader';
 import { Button } from '@/components/common/Button';
 import { Reveal } from '@/components/animations/Reveal';
-import { servicePackagesData } from '@/data/landing';
+import { additionalChargesData, servicePackagesData } from '@/data/landing';
 import { getWhatsAppUrl } from '@/config/siteConfig';
 
 interface PricingSectionProps {
@@ -25,68 +25,134 @@ export function PricingSection({ onSelectPackage }: PricingSectionProps) {
         <Reveal>
           <SectionHeader
             eyebrow="TRANSPARENT PRICING"
-            headline="Clear Starting Points. Custom Quotations."
-            description="Every business has different requirements. Use our three core packages as a starting benchmark—final quotations depend on page count, custom functionality, and integrations."
+            headline="Agency-Grade Craft. Honest Starting Prices."
+            description="Introductory one-time development pricing built for small and medium-sized businesses. Final quotations depend on exact page count, product volume, and custom functionality."
           />
         </Reveal>
 
-        {/* Clean Pricing Comparison Strip */}
+        {/* Side-by-Side Pricing & Timeline Comparison Table */}
         <Reveal delay={0.08}>
-          <div className="mt-12 divide-y divide-border-subtle overflow-hidden rounded-2xl border border-border-subtle bg-canvas-elevated shadow-subtle">
-            {servicePackagesData.map((pkg) => (
-              <div
-                key={pkg.id}
-                className="grid items-center gap-6 p-6 transition-colors duration-200 hover:bg-canvas/60 sm:p-8 lg:grid-cols-12"
-              >
-                <div className="lg:col-span-4">
-                  <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-accent">
-                    {pkg.code}
-                  </span>
-                  <h3 className="mt-1 font-display text-xl font-bold tracking-tight text-ink">
-                    {pkg.name}
-                  </h3>
-                  <p className="mt-1 text-sm text-ink-secondary">{pkg.audience}</p>
-                </div>
-
-                <div className="lg:col-span-4">
-                  <p className="text-sm leading-relaxed text-ink-secondary">
-                    {pkg.features.slice(0, 4).join(' · ')}
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap items-center justify-between gap-4 lg:col-span-4 lg:justify-end">
-                  <div className="lg:text-right">
-                    <span className="block font-mono text-[10px] uppercase tracking-wider text-ink-muted">
-                      Indicative
-                    </span>
-                    <span className="font-display text-2xl font-bold text-ink">
-                      {pkg.pricePlaceholder}
-                    </span>
-                  </div>
-                  <Button
-                    type="button"
-                    variant={pkg.featured ? 'accent' : 'secondary'}
-                    size="sm"
-                    onClick={() => handleEnquiry(pkg.name)}
+          <div className="mt-12 overflow-x-auto rounded-2xl border border-border-subtle bg-canvas-elevated shadow-subtle">
+            <table className="w-full min-w-[720px] border-collapse text-left">
+              <thead>
+                <tr className="border-b border-border-subtle bg-canvas-secondary/50 text-xs font-semibold uppercase tracking-wider text-ink-muted">
+                  <th className="px-6 py-4">Package</th>
+                  <th className="px-6 py-4">Timeline</th>
+                  <th className="px-6 py-4">Included Scope</th>
+                  <th className="px-6 py-4">Launch Price (Starting At)</th>
+                  <th className="px-6 py-4 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border-subtle text-sm">
+                {servicePackagesData.map((pkg) => (
+                  <tr
+                    key={pkg.id}
+                    className="transition-colors duration-200 hover:bg-canvas/70"
                   >
-                    <span>Get Quote</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </Button>
-                </div>
+                    <td className="px-6 py-5">
+                      <span className="font-display text-base font-bold text-ink">
+                        {pkg.name}
+                      </span>
+                      <span className="mt-0.5 block text-xs text-ink-muted">
+                        {pkg.audience}
+                      </span>
+                    </td>
+                    <td className="px-6 py-5 font-medium text-ink-secondary">
+                      {pkg.timeline}
+                    </td>
+                    <td className="px-6 py-5 text-ink-secondary">
+                      {pkg.scopeSummary}
+                    </td>
+                    <td className="px-6 py-5">
+                      <div className="flex items-baseline gap-2">
+                        <span className="font-display text-xl font-bold text-ink">
+                          {pkg.pricePlaceholder}
+                        </span>
+                        {pkg.regularPrice && (
+                          <span className="text-xs text-ink-muted line-through">
+                            {pkg.regularPrice}
+                          </span>
+                        )}
+                      </div>
+                      <span className="block text-[11px] text-ink-muted">
+                        One-time development
+                      </span>
+                    </td>
+                    <td className="px-6 py-5 text-right">
+                      <Button
+                        type="button"
+                        variant={pkg.featured ? 'accent' : 'secondary'}
+                        size="sm"
+                        onClick={() => handleEnquiry(pkg.name)}
+                      >
+                        <span>Get Quote</span>
+                        <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </Button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Reveal>
+
+        {/* Ownership Guarantee & Separate Costs Disclosure */}
+        <Reveal delay={0.12}>
+          <div className="mt-8 grid gap-6 lg:grid-cols-12">
+            <div className="rounded-2xl border border-border-subtle bg-canvas-elevated p-6 sm:p-7 lg:col-span-5">
+              <div className="flex items-center gap-2.5 text-ink">
+                <ShieldCheck className="h-5 w-5 text-accent" aria-hidden="true" />
+                <h3 className="font-display text-base font-bold">
+                  100% Ownership &amp; Launch Warranty
+                </h3>
               </div>
-            ))}
+              <ul className="mt-4 space-y-2.5 text-sm text-ink-secondary">
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+                  <span>You own your domain, website files, and all account credentials.</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+                  <span>30-day post-launch bug-fix warranty included at no extra cost.</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+                  <span>GST, if applicable, is clearly stated on your final quotation.</span>
+                </li>
+              </ul>
+            </div>
+
+            <div className="rounded-2xl border border-border-subtle bg-canvas-elevated p-6 sm:p-7 lg:col-span-7">
+              <h3 className="font-display text-base font-bold text-ink">
+                Separate &amp; Optional Add-On Charges
+              </h3>
+              <p className="mt-1 text-xs text-ink-secondary">
+                Domain, hosting, and third-party subscriptions are billed separately so you never overpay for bundled markups.
+              </p>
+              <div className="mt-4 grid gap-x-6 gap-y-2.5 text-sm sm:grid-cols-2">
+                {additionalChargesData.map((item) => (
+                  <div
+                    key={item.service}
+                    className="flex items-center justify-between border-b border-border-subtle pb-2"
+                  >
+                    <span className="text-ink-secondary">{item.service}</span>
+                    <span className="font-medium text-ink">{item.charge}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </Reveal>
 
         {/* Custom Project Callout */}
-        <Reveal delay={0.14}>
+        <Reveal delay={0.16}>
           <div className="mt-8 flex flex-col items-start justify-between gap-6 rounded-2xl border border-border-strong bg-canvas-secondary/70 p-6 sm:flex-row sm:items-center sm:p-8">
             <div className="max-w-xl">
               <h3 className="font-display text-lg font-bold text-ink">
-                Need something custom or not sure which package fits?
+                Need more pages, 50+ products, or custom features?
               </h3>
               <p className="mt-1.5 text-sm leading-relaxed text-ink-secondary">
-                Tell us what your business needs—whether it&apos;s an appointment workflow, custom catalogue, or redesigning an outdated site—and we&apos;ll prepare an honest, itemized quote.
+                Tell us what your business needs and we&apos;ll prepare an honest, itemized quotation tailored to your exact scope.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3">
@@ -108,7 +174,6 @@ export function PricingSection({ onSelectPackage }: PricingSectionProps) {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <MessageCircle className="h-4 w-4 text-[#1F7A4C]" aria-hidden="true" />
                 <span>Ask on WhatsApp</span>
               </Button>
             </div>
