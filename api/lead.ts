@@ -1,4 +1,4 @@
-// Vercel Serverless Function — keeps WEB3FORMS_ACCESS_KEY 100% server-side.
+// Vercel Serverless Function — keeps RESEND_API_KEY 100% server-side.
 // Never prefix this key with VITE_ in Vercel Environment Variables.
 
 interface VercelRequestLike {
@@ -16,7 +16,9 @@ declare const process: {
   env: Record<string, string | undefined>;
 };
 
-const WEB3FORMS_SUBMIT_URL = 'https://api.web3forms.com/submit';
+const RESEND_EMAILS_URL = 'https://api.resend.com/emails';
+const DEFAULT_TO_EMAIL = 'studios.mazikeen@gmail.com';
+const DEFAULT_FROM_EMAIL = 'Maze Studio <onboarding@resend.dev>';
 const UPSTREAM_TIMEOUT_MS = 10000;
 
 function sanitizeField(value: unknown, maxLen: number): string {
@@ -25,6 +27,15 @@ function sanitizeField(value: unknown, maxLen: number): string {
     .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '')
     .trim()
     .slice(0, maxLen);
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 export default async function handler(
@@ -40,8 +51,8 @@ export default async function handler(
     return;
   }
 
-  const accessKey = process.env.WEB3FORMS_ACCESS_KEY?.trim();
-  if (!accessKey) {
+  const resendApiKey = process.env.RESEND_API_KEY?.trim();
+  if (!resendApiKey) {
     console.error(JSON.stringify({ event: 'lead_missing_server_key' }));
     res.status(503).json({
       success: false,
@@ -104,46 +115,79 @@ export default async function handler(
     return;
   }
 
+  const toEmail = process.env.LEAD_TO_EMAIL?.trim() || DEFAULT_TO_EMAIL;
+  const fromEmail = process.env.RESEND_FROM_EMAIL?.trim() || DEFAULT_FROM_EMAIL;
+
+  const textBody = [
+    `New Website Enquiry — Maze Studio`,
+    ``,
+    `Name: ${name}`,
+    `Business Name: ${businessName}`,
+    `Business Type: ${businessType || 'Not specified'}`,
+    `Phone: ${phone}`,
+    `Email: ${email}`,
+    `Package / Website Type: ${websiteType || 'Not specified'}`,
+    `Estimated Budget: ${estimatedBudget}`,
+    ``,
+    `Project Requirements:`,
+    message,
+  ].join('\n');
+
+  const htmlBody = `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #111113; max-width: 600px; margin: 0 auto; padding: 24px;">
+      <h2 style="margin: 0 0 16px; font-size: 20px;">New Website Enquiry — Maze Studio</h2>
+      <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+        <tr><td style="padding: 8px 0; color: #52525B; width: 170px;"><strong>Name</strong></td><td style="padding: 8px 0;">${escapeHtml(name)}</td></tr>
+        <tr><td style="padding: 8px 0; color: #52525B;"><strong>Business Name</strong></td><td style="padding: 8px 0;">${escapeHtml(businessName)}</td></tr>
+        <tr><td style="padding: 8px 0; color: #52525B;"><strong>Business Type</strong></td><td style="padding: 8px 0;">${escapeHtml(businessType || 'Not specified')}</td></tr>
+        <tr><td style="padding: 8px 0; color: #52525B;"><strong>Phone</strong></td><td style="padding: 8px 0;">${escapeHtml(phone)}</td></tr>
+        <tr><td style="padding: 8px 0; color: #52525B;"><strong>Email</strong></td><td style="padding: 8px 0;">${escapeHtml(email)}</td></tr>
+        <tr><td style="padding: 8px 0; color: #52525B;"><strong>Website Type</strong></td><td style="padding: 8px 0;">${escapeHtml(websiteType || 'Not specified')}</td></tr>
+        <tr><td style="padding: 8px 0; color: #52525B;"><strong>Estimated Budget</strong></td><td style="padding: 8px 0;">${escapeHtml(estimatedBudget)}</td></tr>
+      </table>
+      <div style="margin-top: 20px; padding: 16px; background: #F7F6F2; border-radius: 10px;">
+        <p style="margin: 0 0 8px; font-weight: 600; font-size: 13px; color: #52525B;">PROJECT REQUIREMENTS</p>
+        <p style="margin: 0; white-space: pre-wrap; line-height: 1.5;">${escapeHtml(message)}</p>
+      </div>
+    </div>
+  `;
+
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS);
 
   try {
-    const upstream = await fetch(WEB3FORMS_SUBMIT_URL, {
+    const upstream = await fetch(RESEND_EMAILS_URL, {
       method: 'POST',
       headers: {
+        Authorization: `Bearer ${resendApiKey}`,
         'Content-Type': 'application/json',
         Accept: 'application/json',
       },
       body: JSON.stringify({
-        access_key: accessKey,
-        from_name: 'Maze Studio Enquiry Form',
-        botcheck: '',
-        name,
-        business_name: businessName,
-        business_type: businessType,
-        phone,
-        email,
-        website_type: websiteType,
-        estimated_budget: estimatedBudget,
-        message,
+        from: fromEmail,
+        to: [toEmail],
+        reply_to: email,
         subject,
+        text: textBody,
+        html: htmlBody,
       }),
       signal: controller.signal,
     });
 
     const contentType = upstream.headers.get('content-type') || '';
     const data = contentType.includes('application/json')
-      ? ((await upstream.json()) as { success?: boolean; message?: string })
+      ? ((await upstream.json()) as { id?: string; message?: string; name?: string })
       : null;
 
-    if (!upstream.ok || !data?.success) {
+    if (!upstream.ok || !data?.id) {
       console.error(
         JSON.stringify({
           event: 'lead_upstream_error',
+          provider: 'resend',
           upstreamStatus: upstream.status,
           upstreamContentType: contentType,
-          upstreamSuccess: data?.success ?? null,
-          upstreamMessage: typeof data?.message === 'string' ? data.message.slice(0, 120) : null,
+          upstreamErrorName: typeof data?.name === 'string' ? data.name : null,
+          upstreamMessage: typeof data?.message === 'string' ? data.message.slice(0, 140) : null,
           durationMs: Date.now() - startedAt,
         })
       );
@@ -157,6 +201,7 @@ export default async function handler(
     console.info(
       JSON.stringify({
         event: 'lead_forwarded_success',
+        provider: 'resend',
         upstreamStatus: upstream.status,
         durationMs: Date.now() - startedAt,
       })
@@ -167,6 +212,7 @@ export default async function handler(
     console.error(
       JSON.stringify({
         event: isAbort ? 'lead_upstream_timeout' : 'lead_upstream_exception',
+        provider: 'resend',
         durationMs: Date.now() - startedAt,
       })
     );
