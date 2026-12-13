@@ -31,15 +31,18 @@ export default async function handler(
   req: VercelRequestLike,
   res: VercelResponseLike
 ): Promise<void> {
+  const startedAt = Date.now();
   res.setHeader('Cache-Control', 'no-store');
 
   if (req.method !== 'POST') {
+    console.warn(JSON.stringify({ event: 'lead_method_not_allowed', method: req.method }));
     res.status(405).json({ success: false, message: 'Method not allowed.' });
     return;
   }
 
   const accessKey = process.env.WEB3FORMS_ACCESS_KEY?.trim();
   if (!accessKey) {
+    console.error(JSON.stringify({ event: 'lead_missing_server_key' }));
     res.status(503).json({
       success: false,
       message: 'Enquiry service is not configured on the server.',
@@ -59,12 +62,14 @@ export default async function handler(
       : (req.body as Record<string, unknown> | null | undefined);
 
   if (!rawBody || typeof rawBody !== 'object') {
+    console.warn(JSON.stringify({ event: 'lead_invalid_payload' }));
     res.status(400).json({ success: false, message: 'Invalid request payload.' });
     return;
   }
 
   // Server-side honeypot check
   if (typeof rawBody.botcheck === 'string' && rawBody.botcheck.trim().length > 0) {
+    console.warn(JSON.stringify({ event: 'lead_spam_honeypot' }));
     res.status(400).json({ success: false, message: 'Spam check failed.' });
     return;
   }
@@ -82,6 +87,16 @@ export default async function handler(
     `New Website Enquiry — ${businessName || name}`;
 
   if (!name || !businessName || !phone || !email || !message) {
+    console.warn(
+      JSON.stringify({
+        event: 'lead_missing_required_fields',
+        hasName: Boolean(name),
+        hasBusinessName: Boolean(businessName),
+        hasPhone: Boolean(phone),
+        hasEmail: Boolean(email),
+        hasMessage: Boolean(message),
+      })
+    );
     res.status(400).json({
       success: false,
       message: 'Missing required enquiry fields.',
@@ -118,10 +133,20 @@ export default async function handler(
 
     const contentType = upstream.headers.get('content-type') || '';
     const data = contentType.includes('application/json')
-      ? ((await upstream.json()) as { success?: boolean })
+      ? ((await upstream.json()) as { success?: boolean; message?: string })
       : null;
 
     if (!upstream.ok || !data?.success) {
+      console.error(
+        JSON.stringify({
+          event: 'lead_upstream_error',
+          upstreamStatus: upstream.status,
+          upstreamContentType: contentType,
+          upstreamSuccess: data?.success ?? null,
+          upstreamMessage: typeof data?.message === 'string' ? data.message.slice(0, 120) : null,
+          durationMs: Date.now() - startedAt,
+        })
+      );
       res.status(502).json({
         success: false,
         message: 'Unable to forward enquiry right now. Please try WhatsApp.',
@@ -129,8 +154,22 @@ export default async function handler(
       return;
     }
 
+    console.info(
+      JSON.stringify({
+        event: 'lead_forwarded_success',
+        upstreamStatus: upstream.status,
+        durationMs: Date.now() - startedAt,
+      })
+    );
     res.status(200).json({ success: true });
-  } catch {
+  } catch (err) {
+    const isAbort = err instanceof Error && err.name === 'AbortError';
+    console.error(
+      JSON.stringify({
+        event: isAbort ? 'lead_upstream_timeout' : 'lead_upstream_exception',
+        durationMs: Date.now() - startedAt,
+      })
+    );
     res.status(504).json({
       success: false,
       message: 'Enquiry service timed out. Please try again or reach us on WhatsApp.',
