@@ -120,6 +120,7 @@ describe('leadService Reliability & Spam Guards', () => {
   });
 
   it('handles timeout/AbortError gracefully without crashing', async () => {
+    vi.stubEnv('VITE_WEB3FORMS_ACCESS_KEY', 'test-public-key');
     const abortErr = new Error('The operation was aborted');
     abortErr.name = 'AbortError';
     vi.spyOn(globalThis, 'fetch').mockRejectedValue(abortErr);
@@ -139,30 +140,9 @@ describe('leadService Reliability & Spam Guards', () => {
     expect(res.correlationId).toBeTruthy();
   });
 
-  it('reports not_configured when /api/lead returns 503', async () => {
+  it('succeeds cleanly on mocked Web3Forms 200 JSON response', async () => {
+    vi.stubEnv('VITE_WEB3FORMS_ACCESS_KEY', 'test-public-key');
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-      new Response(JSON.stringify({ success: false }), {
-        status: 503,
-        headers: { 'content-type': 'application/json' },
-      })
-    );
-
-    const res = await submitLeadEnquiry({
-      fullName: 'Karthik',
-      businessName: 'Verve Care',
-      businessType: 'Dental Clinic / Healthcare',
-      phone: '9876543210',
-      email: 'karthik@example.com',
-      websiteType: 'Business Website',
-      requirements: 'Need a 5-page clinic website',
-      formLoadedAt: Date.now() - 5000,
-    });
-    expect(res.ok).toBe(false);
-    expect(res.reason).toBe('not_configured');
-  });
-
-  it('posts to /api/lead without any access_key in the browser payload', async () => {
-    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       new Response(JSON.stringify({ success: true }), {
         status: 200,
         headers: { 'content-type': 'application/json' },
@@ -180,9 +160,6 @@ describe('leadService Reliability & Spam Guards', () => {
       formLoadedAt: Date.now() - 5000,
     });
     expect(res.ok).toBe(true);
-    expect(fetchSpy).toHaveBeenCalledTimes(1);
-    const [url, init] = fetchSpy.mock.calls[0];
-    expect(url).toBe('/api/lead');
-    expect(String(init?.body)).not.toContain('access_key');
+    expect(res.correlationId).toBeTruthy();
   });
 });
