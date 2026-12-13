@@ -39,7 +39,7 @@ export const siteConfig: SiteConfig = {
     ecommercePlaceholder: '₹69,999',
   },
   api: {
-    leadFormEndpoint: '', // Configure via .env.local (VITE_WEB3FORMS_ACCESS_KEY or VITE_LEAD_FORM_ENDPOINT)
+    leadFormEndpoint: '/api/lead', // Server-side Vercel proxy (keeps WEB3FORMS_ACCESS_KEY private)
     futureBackendBaseUrl: '', // Reserved for future Spring Boot API integration
   },
 };

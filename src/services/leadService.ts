@@ -31,7 +31,7 @@ export interface LeadSubmissionResult {
   correlationId: string;
 }
 
-const WEB3FORMS_SUBMIT_URL = 'https://api.web3forms.com/submit';
+const DEFAULT_SERVER_ENDPOINT = '/api/lead';
 const REQUEST_TIMEOUT_MS = 10000;
 
 async function safeParseJson(
@@ -84,27 +84,12 @@ export async function submitLeadEnquiry(
     };
   }
 
-  const customEndpoint =
+  const endpoint =
     import.meta.env.VITE_LEAD_FORM_ENDPOINT?.trim() ||
-    siteConfig.api.leadFormEndpoint?.trim();
-  const web3FormsKey = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY?.trim();
+    siteConfig.api.leadFormEndpoint?.trim() ||
+    DEFAULT_SERVER_ENDPOINT;
 
-  if (!customEndpoint && !web3FormsKey) {
-    logger.warn('Lead enquiry attempted without configured form provider', {
-      correlationId,
-      operation: 'submit_lead_enquiry',
-      category: 'not_configured',
-    });
-    return {
-      ok: false,
-      reason: 'not_configured',
-      correlationId,
-      message:
-        'Enquiry form service is not configured yet. Add VITE_LEAD_FORM_ENDPOINT (Formspree) or VITE_WEB3FORMS_ACCESS_KEY (Web3Forms) to .env.local, or message us directly on WhatsApp.',
-    };
-  }
-
-  if (customEndpoint && !isAllowedSubmissionEndpoint(customEndpoint)) {
+  if (!isAllowedSubmissionEndpoint(endpoint)) {
     logger.error('Rejected insecure or malformed lead form endpoint', {
       correlationId,
       operation: 'submit_lead_enquiry',
@@ -115,7 +100,7 @@ export async function submitLeadEnquiry(
       reason: 'invalid_endpoint',
       correlationId,
       message:
-        'Form configuration error: endpoint must use HTTPS. Please contact us via WhatsApp.',
+        'Form configuration error: endpoint must use HTTPS or a same-origin /api path. Please contact us via WhatsApp.',
     };
   }
 
@@ -137,82 +122,46 @@ export async function submitLeadEnquiry(
       : 'Not specified',
     message: sanitizeTextInput(payload.requirements, FIELD_LIMITS.requirements),
     subject: `New Website Enquiry — ${sanitizedBusinessName} (${sanitizedWebsiteType})`,
+    botcheck: '',
   };
 
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
   try {
-    if (customEndpoint) {
-      const response = await fetch(customEndpoint, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify(structuredBody),
-        signal: controller.signal,
-      });
-
-      const durationMs = Date.now() - startedAt;
-
-      if (!response.ok) {
-        logger.error('Custom lead endpoint returned non-OK status', {
-          correlationId,
-          operation: 'submit_lead_enquiry',
-          provider: 'custom_endpoint',
-          status: response.status,
-          durationMs,
-        });
-        return {
-          ok: false,
-          reason: 'network_error',
-          correlationId,
-          message:
-            'We could not submit your enquiry right now. Please try again or reach us on WhatsApp.',
-        };
-      }
-
-      logger.info('Lead enquiry submitted successfully', {
-        correlationId,
-        operation: 'submit_lead_enquiry',
-        provider: 'custom_endpoint',
-        status: response.status,
-        durationMs,
-      });
-
-      return {
-        ok: true,
-        correlationId,
-        message:
-          'Thank you! Your enquiry has been received. We will review your requirements and get back to you with ideas and a quotation.',
-      };
-    }
-
-    // Web3Forms submission
-    const response = await fetch(WEB3FORMS_SUBMIT_URL, {
+    const response = await fetch(endpoint, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         Accept: 'application/json',
       },
-      body: JSON.stringify({
-        access_key: web3FormsKey,
-        from_name: `${siteConfig.agency.name} Enquiry Form`,
-        botcheck: '',
-        ...structuredBody,
-      }),
+      body: JSON.stringify(structuredBody),
       signal: controller.signal,
     });
 
     const durationMs = Date.now() - startedAt;
     const data = await safeParseJson(response);
 
-    if (!response.ok || !data?.success) {
-      logger.error('Web3Forms submission failed', {
+    if (response.status === 503) {
+      logger.warn('Lead endpoint reported unconfigured server key', {
         correlationId,
         operation: 'submit_lead_enquiry',
-        provider: 'web3forms',
+        status: response.status,
+        durationMs,
+      });
+      return {
+        ok: false,
+        reason: 'not_configured',
+        correlationId,
+        message:
+          'Enquiry form service is not configured on the server yet. Please message us directly on WhatsApp.',
+      };
+    }
+
+    if (!response.ok || (data && data.success === false)) {
+      logger.error('Lead submission failed', {
+        correlationId,
+        operation: 'submit_lead_enquiry',
         status: response.status,
         durationMs,
       });
@@ -228,7 +177,6 @@ export async function submitLeadEnquiry(
     logger.info('Lead enquiry submitted successfully', {
       correlationId,
       operation: 'submit_lead_enquiry',
-      provider: 'web3forms',
       status: response.status,
       durationMs,
     });
