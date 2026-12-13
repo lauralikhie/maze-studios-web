@@ -1,0 +1,33 @@
+:root {
+  /* Surface Palette — Warm Alabaster & Obsidian Charcoal */
+  --color-bg-primary: #F7F6F2;
+  --color-bg-secondary: #EFECE6;
+  --color-bg-dark: #111113;
+  --color-bg-elevated: #FFFFFF;
+
+  /* Ink / Typography */
+  --color-ink-primary: #111113;
+  --color-ink-secondary: #52525B;
+  --color-ink-muted: #71717A;
+  --color-ink-inverse: #F7F6F2;
+
+  /* Signature Accent — Burnished Copper */
+  --color-accent: #C4552D;
+  --color-accent-hover: #A9431F;
+  --color-accent-subtle: rgba(196, 85, 45, 0.1);
+
+  /* Hairline Borders */
+  --color-border-subtle: rgba(17, 17, 19, 0.08);
+  --color-border-strong: rgba(17, 17, 19, 0.18);
+  --color-border-dark: rgba(247, 246, 242, 0.12);
+
+  /* Motion Curves */
+  --ease-expo-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Z-index Scale */
+  --z-base: 1;
+  --z-floating: 20;
+  --z-nav: 40;
+  --z-drawer: 50;
+}
